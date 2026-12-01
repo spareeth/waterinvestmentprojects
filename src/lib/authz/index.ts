@@ -19,6 +19,7 @@ export * from "./documents";
 export * from "./requests";
 export * from "./slots";
 export * from "./signups";
+export * from "./interests";
 export * from "./people";
 export * from "./workspace";
 export * from "./submissions";

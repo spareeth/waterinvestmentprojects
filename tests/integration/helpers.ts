@@ -219,6 +219,15 @@ export async function cleanUp(): Promise<void> {
     data: { status: "OPEN", meetingRequestId: null },
   });
   await db.meetingRequest.deleteMany({ where: itRequest });
+  // 2 Dec: expressions of interest of test investors or on "it-" country projects.
+  await db.projectInterest.deleteMany({
+    where: {
+      OR: [
+        { requesterId: { in: ids } },
+        { project: { countryId: { startsWith: "it-" } } },
+      ],
+    },
+  });
   // 25 Nov: meeting sign-ups of test investors or "it-" countries (blocks go with the country).
   await db.meetingSignup.deleteMany({
     where: {

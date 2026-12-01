@@ -134,7 +134,9 @@ export function ProjectCard({ project }: { project: PipelineCard }) {
         </dl>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-water-100 px-5 py-3">
-        <span className="text-sm text-muted-foreground">One-page teaser</span>
+        <span className="text-sm text-muted-foreground">
+          {project.virtualOnly ? "Virtual meetings only" : "One-page teaser"}
+        </span>
         {/* Looks like a button; the whole card is the link (the title's link covers it). */}
         <span
           aria-hidden="true"

@@ -302,6 +302,11 @@ export async function removeUser(
       where: { requesterId: userId, status: "ACTIVE" },
       data: { status: "WITHDRAWN" },
     });
+    // 2 Dec: and their expressions of interest.
+    const interests = await tx.projectInterest.updateMany({
+      where: { requesterId: userId, status: "ACTIVE" },
+      data: { status: "WITHDRAWN" },
+    });
     const sessions = await tx.session.deleteMany({ where: { userId } });
     await tx.account.deleteMany({ where: { userId } });
     await tx.twoFactor.deleteMany({ where: { userId } });
@@ -345,6 +350,7 @@ export async function removeUser(
           contactsRemoved: contacts.count,
           openRequestsCancelled: requests.length,
           signupsWithdrawn: signups.count,
+          interestsWithdrawn: interests.count,
         },
       },
       tx,

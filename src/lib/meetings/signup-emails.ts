@@ -113,3 +113,90 @@ export function countrySignupEmail(
     ].join("\n"),
   };
 }
+
+// ---------------------------------------------------------------------------
+// 2 Dec (WBG): expressions of interest in a single project, without a meeting time
+// ---------------------------------------------------------------------------
+
+export interface InterestMailFacts {
+  interestId: string;
+  projectTitle: string;
+  countryName: string;
+  virtualOnly: boolean;
+  investorName: string;
+  investorEmail: string;
+  organisation: string;
+  role: string;
+  note: string;
+  at: Date;
+}
+
+const INTEREST_WHAT: Record<SignupMailKind, string> = {
+  new: "New expression of interest",
+  updated: "Expression of interest changed",
+  withdrawn: "Expression of interest withdrawn",
+};
+
+function interestLines(facts: InterestMailFacts, withEmail: boolean): string[] {
+  return [
+    `Project: ${facts.projectTitle} (${facts.countryName})${facts.virtualOnly ? ", virtual meetings only" : ""}`,
+    `Contact: ${facts.investorName}${withEmail ? ` <${facts.investorEmail}>` : ""}, ${facts.role}, ${facts.organisation}`,
+    ...(facts.note ? ["", "Note:", facts.note] : []),
+  ];
+}
+
+/** To the Summit team mailbox on every new, changed or withdrawn expression of interest. Names the address. */
+export function summitInterestNotice(
+  facts: InterestMailFacts,
+  kind: SignupMailKind,
+): MailContent {
+  return {
+    subject: `${INTEREST_WHAT[kind]}: ${facts.projectTitle} (${facts.countryName})`,
+    text: [
+      kind === "withdrawn"
+        ? `${facts.investorName} <${facts.investorEmail}> withdrew their interest in ${facts.projectTitle}.`
+        : `${facts.investorName} <${facts.investorEmail}> ${kind === "new" ? "registered interest" : "changed their interest"} in ${facts.projectTitle}.`,
+      "",
+      ...interestLines(facts, true),
+      "",
+      `${kind === "withdrawn" ? "Withdrawn" : "Saved"}: ${formatUaeTime(facts.at)}`,
+      "All expressions of interest, with a CSV download (sign-in needed):",
+      link("/inbox"),
+      "",
+      `Reference: ${facts.interestId}`,
+    ].join("\n"),
+  };
+}
+
+/** To the country's focal point(s), with the WBG coordinator(s) in copy. Leaves out the investor's address. */
+export function countryInterestEmail(
+  facts: InterestMailFacts,
+  kind: SignupMailKind,
+): MailContent {
+  const lead =
+    kind === "new"
+      ? `An investor invited to the ${appConfig.summit.name} has registered interest in ${facts.projectTitle}.`
+      : kind === "updated"
+        ? `An investor has changed their expression of interest in ${facts.projectTitle}. The details below replace the earlier ones.`
+        : `${facts.investorName} (${facts.organisation}) has withdrawn their interest in ${facts.projectTitle}.`;
+  return {
+    subject: `${appConfig.name}: ${INTEREST_WHAT[kind].toLowerCase()} for ${facts.projectTitle}`,
+    text: [
+      "Dear colleague,",
+      "",
+      lead,
+      ...(kind === "withdrawn" ? [] : ["", ...interestLines(facts, false)]),
+      "",
+      "The Summit team will be in touch about arranging a meeting, which may also be virtual or after the Summit. You do not need to reply to this email.",
+      "",
+      "You can see all expressions of interest for your country in the portal:",
+      link("/inbox"),
+      "",
+      `Reference: ${facts.interestId}`,
+      "",
+      "Kind regards,",
+      "The Water Investment Summit team",
+      `${appConfig.name}, ${appConfig.tagline}`,
+    ].join("\n"),
+  };
+}

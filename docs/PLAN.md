@@ -358,6 +358,18 @@ Stage 1 (built 25 Nov):
 country (A to Z), then project title. DRC 9 Dec block shortened to 11:30 to 13:00 and the Morocco counterpart text
 corrected on production through the admin page (data, not code).
 
+2 Dec (WBG, Jacob Kim, items 3 and 4 of his 1 Dec list): **expressions of interest** and **virtual-only projects**.
+- `Project.virtualOnly` (admins set it under "Meetings at the Summit" on the project page, audited
+  `project.virtual_only`): no sign-up sheet on that project, and it is never offered as a project of interest on the
+  country's sign-up. First use: Galle (Sri Lanka). Lahore (Pakistan) keeps Pakistan's times, as its delegate now plans
+  to attend (Jacob, 1 Dec).
+- `ProjectInterest` (one per investor and project, status ACTIVE or WITHDRAWN, no deadline): "Register your interest"
+  on every project page, the only option on virtual-only ones. Visible like sign-ups (investor own; country users and
+  coordinators their countries', read only; admins all), listed on My sign-ups and Meeting sign-ups with a CSV
+  (`/inbox/interests-export`). Every new, changed or withdrawn one emails the Summit mailbox and the country's focal
+  points (coordinators in copy; `SIGNUP_NOTIFY_COUNTRIES`). Audited `project_interest.*`. Removing a user withdraws
+  theirs. Migration `project_interests` (additive).
+
 Stage 2 (by 2 Dec, not built): the Summit team allocates one time and room per sign-up (four rooms) and sends the
 confirmations; virtual-only projects (ADB/AIIB: Azerbaijan, Sri Lanka, Benin, Pakistan-Lahore); more
 pre-approved domains.

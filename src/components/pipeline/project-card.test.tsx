@@ -29,6 +29,7 @@ describe("ProjectCard", () => {
           developmentStage: "RFQ",
           projectType: "PROJECT" as never,
           publishedAt: null,
+          virtualOnly: false,
           country: { name: "Sri Lanka", iso3: "LKA" },
         }}
       />,

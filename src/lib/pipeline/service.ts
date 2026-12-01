@@ -64,6 +64,7 @@ const CARD_SELECT = {
   developmentStage: true,
   projectType: true,
   publishedAt: true,
+  virtualOnly: true,
   country: { select: { name: true, iso3: true } },
 } as const satisfies Prisma.ProjectSelect;
 
@@ -82,6 +83,8 @@ export interface PipelineCard {
   developmentStage: string | null;
   projectType: ProjectType;
   publishedAt: Date | null;
+  /** 2 Dec: no meeting times at the Summit; investors can only register interest. */
+  virtualOnly: boolean;
   country: { name: string; iso3: string };
 }
 

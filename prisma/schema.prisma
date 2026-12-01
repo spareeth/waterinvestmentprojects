@@ -204,6 +204,7 @@ model User {
   invitationsSent    Invitation[]        @relation("InvitationInvitedBy")
   meetingRequests    MeetingRequest[]    @relation("MeetingRequestRequester")
   meetingSignups     MeetingSignup[]
+  projectInterests   ProjectInterest[]
   meetingDecisions   MeetingRequest[]    @relation("MeetingRequestDecidedBy")
   auditEvents        AuditEvent[]
   uploadLinksCreated UploadLink[]        @relation("UploadLinkCreatedBy")
@@ -412,6 +413,9 @@ model Project {
   lon              Float?
   status           ProjectStatus @default(DRAFT)
   publishedAt      DateTime?
+  /// 2 Dec (WBG, Jacob Kim): the country's delegation for this project is not in Abu Dhabi, so the project page
+  /// offers no meeting times, only an expression of interest. Set by admins.
+  virtualOnly      Boolean       @default(false)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -420,6 +424,7 @@ model Project {
   documents       Document[]
   meetingRequests MeetingRequest[]
   meetingSignups  MeetingSignupProject[]
+  interests       ProjectInterest[]
 
   @@index([countryId, status])
   @@index([submissionId])
@@ -554,6 +559,35 @@ model MeetingSignup {
 }
 
 /// The projects of interest on a sign-up (at least one, all of the sign-up's country).
+enum ProjectInterestStatus {
+  ACTIVE
+  WITHDRAWN
+}
+
+/// 2 Dec (WBG, Jacob Kim): an investor's expression of interest in one project, without a meeting time. Used on
+/// virtual-only projects and by investors who cannot meet the delegation at the Summit; the Summit team relays the
+/// list to the countries and arranges virtual meetings, also after the Summit. One per investor and project.
+model ProjectInterest {
+  id           String                @id @default(cuid())
+  projectId    String
+  requesterId  String
+  /// As typed on the form (prefilled from the account).
+  contactName  String
+  contactEmail String
+  organisation String
+  role         String
+  note         String                @default("")
+  status       ProjectInterestStatus @default(ACTIVE)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requester User    @relation(fields: [requesterId], references: [id])
+
+  @@unique([projectId, requesterId])
+  @@index([requesterId])
+}
+
 model MeetingSignupProject {
   signupId  String
   projectId String

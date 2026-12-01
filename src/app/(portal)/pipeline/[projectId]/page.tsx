@@ -14,6 +14,7 @@ import {
   CounterpartsList,
   MeetingSignupPanel,
 } from "@/components/requests/meeting-signup-panel";
+import { InterestPanel } from "@/components/requests/interest-panel";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/lib/config";
 import { requestMetaFrom } from "@/lib/audit";
@@ -95,6 +96,7 @@ export default async function PipelineProjectPage({
             <Chip tone="country">{project.country.name}</Chip>
             <Chip>{project.sector}</Chip>
             {project.pppModel ? <Chip>{project.pppModel}</Chip> : null}
+            {project.virtualOnly ? <Chip>Virtual meetings only</Chip> : null}
             {teaser ? (
               <Chip>
                 Teaser updated {date.format(teaser.uploadedAt)}, version{" "}
@@ -178,6 +180,7 @@ export default async function PipelineProjectPage({
             />
 
             <MeetingSignupPanel viewer={viewer} projectId={project.id} />
+            <InterestPanel viewer={viewer} projectId={project.id} />
           </div>
         </div>
         <PartnerStrip

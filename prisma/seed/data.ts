@@ -703,6 +703,8 @@ export const projects = [
     lon: 70.1,
     status: ProjectStatus.PUBLISHED,
     publishedAt: gst("2026-11-14T15:30"),
+    // 2 Dec: the fictional delegation is not at the Summit, so only expressions of interest.
+    virtualOnly: true,
   },
 ];
 
@@ -1352,6 +1354,32 @@ export const meetingSignups = signupPlan.map((s) => ({
   projectIds: s.projects,
 }));
 
+// 2 Dec: fictional expressions of interest, one on the virtual-only project and one beside meeting times.
+export const projectInterests = [
+  {
+    id: "seed-interest-1",
+    projectId: "seed-project-e1",
+    requesterId: "seed-user-investor-2",
+    contactName: "Eden Investor",
+    contactEmail: "investor@fund-two.example",
+    organisation: "Infrastructure Fund Two",
+    role: "Investment Director",
+    note: "Happy to meet online in January.",
+    createdAt: gst("2026-12-02T10:00"),
+  },
+  {
+    id: "seed-interest-2",
+    projectId: "seed-project-b1",
+    requesterId: "seed-user-investor-1",
+    contactName: "Drew Investor",
+    contactEmail: "investor@operator-one.example",
+    organisation: "Operator One",
+    role: "Head of Business Development",
+    note: "",
+    createdAt: gst("2026-12-02T11:30"),
+  },
+];
+
 export const seedData = {
   countries,
   users,
@@ -1368,5 +1396,6 @@ export const seedData = {
   slots,
   meetingBlocks,
   meetingSignups,
+  projectInterests,
   auditEvents,
 };

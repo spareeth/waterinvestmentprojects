@@ -240,6 +240,19 @@ async function main(): Promise<void> {
         });
         await tx.meetingBlock.createMany({ data: d.meetingBlocks });
         // 25 Nov: fictional sign-ups, matched on investor and country (one sign-up each), projects replaced.
+        // 2 Dec: fictional expressions of interest, matched on investor and project (one each).
+        for (const { id, ...data } of d.projectInterests) {
+          await tx.projectInterest.upsert({
+            where: {
+              projectId_requesterId: {
+                projectId: data.projectId,
+                requesterId: data.requesterId,
+              },
+            },
+            create: { id, ...data, status: "ACTIVE" },
+            update: { ...data, status: "ACTIVE" },
+          });
+        }
         for (const { id, projectIds, ...data } of d.meetingSignups) {
           const row = await tx.meetingSignup.upsert({
             where: {

@@ -10,8 +10,10 @@ import {
   canWithdrawMeetingRequest,
   requirePortalUser,
 } from "@/lib/authz";
+import { InterestList } from "@/components/requests/interest-list";
 import { SignupList } from "@/components/requests/signup-list";
 import { formatMeetingSlot, MEETING_SIGNUP } from "@/lib/meetings/schedule";
+import { listMyInterests } from "@/lib/meetings/interests";
 import { listMySignups } from "@/lib/meetings/signups";
 import { listMyRequests, requestContact } from "@/lib/requests/service";
 import { formatUaeTime } from "@/lib/submission/format";
@@ -25,9 +27,10 @@ export const metadata: Metadata = { title: "My meeting sign-ups" };
 export default async function MyRequestsPage() {
   const { user, viewer } = await requirePortalUser();
   if (!canListOwnMeetingRequests(viewer)) notFound();
-  const [requests, signups] = await Promise.all([
+  const [requests, signups, interests] = await Promise.all([
     listMyRequests(viewer, { meta: requestMetaFrom(await headers()) }),
     listMySignups(viewer),
+    listMyInterests(viewer),
   ]);
 
   return (
@@ -52,6 +55,29 @@ export default async function MyRequestsPage() {
           mine
           empty="You have not signed up for any meetings yet. Open a project in the pipeline and tick the times you could meet its country's delegation."
         />
+
+        <section
+          aria-labelledby="interests-heading"
+          className="flex flex-col gap-3"
+        >
+          <h2
+            id="interests-heading"
+            className="mt-4 text-lg font-semibold text-brand-navy"
+          >
+            Projects you registered interest in
+          </h2>
+          <p className="max-w-3xl text-sm text-muted-foreground">
+            For projects whose delegation is not at the Summit, or when you
+            cannot meet in Abu Dhabi. The Summit team passes your interest on to
+            the country and helps arrange a meeting, which may be virtual or
+            after the Summit.
+          </p>
+          <InterestList
+            rows={interests}
+            mine
+            empty="You have not registered interest in any project. Use Register your interest on a project page."
+          />
+        </section>
 
         {requests.length === 0 ? null : (
           <h2 className="mt-4 text-lg font-semibold text-brand-navy">

@@ -20,8 +20,10 @@ import {
   isAdminViewer,
   requirePortalUser,
 } from "@/lib/authz";
+import { InterestList } from "@/components/requests/interest-list";
 import { SignupList } from "@/components/requests/signup-list";
 import { formatMeetingSlot, MEETING_SIGNUP } from "@/lib/meetings/schedule";
+import { listCountryInterests } from "@/lib/meetings/interests";
 import { listCountrySignups } from "@/lib/meetings/signups";
 import {
   getRequestCounts,
@@ -95,14 +97,19 @@ export default async function InboxPage({
     countries.map((c) => c.id),
   );
   const meta = requestMetaFrom(await headers());
-  const [requests, counts, signups] = await Promise.all([
+  const [requests, counts, signups, interests] = await Promise.all([
     listInboxRequests(viewer, filter, { meta }),
     getRequestCounts(viewer, { now }),
     listCountrySignups(viewer, { countryId: filter.countryId, meta }),
+    listCountryInterests(viewer, { countryId: filter.countryId, meta }),
   ]);
   const admin = isAdminViewer(viewer);
   const readOnly = !requests.some((r) => r.canDecide) && !admin;
   const activeSignups = signups.filter((s) => s.status === "ACTIVE").length;
+  const activeInterests = interests.filter((i) => i.status === "ACTIVE").length;
+  const countryQuery = filter.countryId
+    ? `?country=${encodeURIComponent(filter.countryId)}`
+    : "";
 
   return (
     <>
@@ -151,6 +158,39 @@ export default async function InboxPage({
           <SignupList
             rows={signups}
             empty="No sign-ups yet. They appear here as investors and operators tick the times they could meet."
+          />
+        </section>
+
+        <section
+          aria-labelledby="interests-heading"
+          className="flex flex-col gap-3"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2
+              id="interests-heading"
+              className="text-lg font-semibold text-brand-navy"
+            >
+              Expressions of interest ({activeInterests} active)
+            </h2>
+            {canViewSignupList(viewer) ? (
+              <a
+                href={`/inbox/interests-export${countryQuery}`}
+                download
+                className="text-sm link"
+              >
+                Download expressions of interest (CSV)
+              </a>
+            ) : null}
+          </div>
+          <p className="max-w-3xl text-sm text-muted-foreground">
+            Investors and operators interested in a project who cannot meet at
+            the Summit, or whose project has virtual meetings only. No meeting
+            time is attached; the Summit team helps arrange a meeting, which may
+            be virtual or after the Summit.
+          </p>
+          <InterestList
+            rows={interests}
+            empty="No expressions of interest yet."
           />
         </section>
 

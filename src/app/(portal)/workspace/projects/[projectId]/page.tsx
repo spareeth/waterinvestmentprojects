@@ -17,8 +17,9 @@ import {
   Tag,
 } from "@/components/workspace/status-badge";
 import { TeaserUploadForm } from "@/components/workspace/teaser-upload-form";
+import { VirtualOnlyForm } from "@/components/requests/interest-form";
 import { requestMetaFrom } from "@/lib/audit";
-import { requirePortalUser } from "@/lib/authz";
+import { canSetVirtualOnly, requirePortalUser } from "@/lib/authz";
 import { workspaceUploadAcknowledgement } from "@/lib/workspace/acknowledgement";
 import { usdToMillion } from "@/lib/workspace/project-input";
 import { getWorkspaceProject } from "@/lib/workspace/service";
@@ -248,6 +249,28 @@ export default async function WorkspaceProjectPage({
                 </>
               )}
             </section>
+
+            {canSetVirtualOnly(viewer) ? (
+              <section
+                aria-labelledby="meetings-heading"
+                className="rounded-xl border bg-card p-6 sm:p-8"
+              >
+                <h2
+                  id="meetings-heading"
+                  className="mb-1 text-lg font-semibold"
+                >
+                  Meetings at the Summit
+                </h2>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  Choose virtual meetings only when the delegation for this
+                  project will not be in Abu Dhabi.
+                </p>
+                <VirtualOnlyForm
+                  projectId={project.id}
+                  virtualOnly={project.virtualOnly}
+                />
+              </section>
+            ) : null}
 
             {permissions.delete ? (
               <section

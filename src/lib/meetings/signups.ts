@@ -199,9 +199,11 @@ export async function getSignupPanel(
 ) {
   const project = await db.project.findUnique({
     where: { id: projectId },
-    select: { id: true, ...PROJECT_POLICY_SELECT },
+    select: { id: true, virtualOnly: true, ...PROJECT_POLICY_SELECT },
   });
   if (!project || !canSignUpForMeetings(viewer, project, false)) return null;
+  // 2 Dec (WBG): a virtual-only project has no meeting times; its page offers an expression of interest instead.
+  if (project.virtualOnly) return null;
   const countryId = project.countryId;
   const [country, blocks, projects, signup, user] = await Promise.all([
     db.country.findUniqueOrThrow({
@@ -214,7 +216,9 @@ export async function getSignupPanel(
       select: { startsAt: true, endsAt: true },
     }),
     db.project.findMany({
-      where: { AND: [pipelineProjectWhere(viewer), { countryId }] },
+      where: {
+        AND: [pipelineProjectWhere(viewer), { countryId, virtualOnly: false }],
+      },
       orderBy: { title: "asc" },
       select: { id: true, title: true },
     }),
@@ -290,9 +294,13 @@ export async function saveSignup(
   const saved = await db.$transaction(async (tx) => {
     const project = await tx.project.findUnique({
       where: { id: projectId },
-      select: { id: true, ...PROJECT_POLICY_SELECT },
+      select: { id: true, virtualOnly: true, ...PROJECT_POLICY_SELECT },
     });
-    if (!project || !canSignUpForMeetings(viewer, project, false)) {
+    if (
+      !project ||
+      project.virtualOnly ||
+      !canSignUpForMeetings(viewer, project, false)
+    ) {
       throw new SignupError("not_found");
     }
     if (signupDeadlinePassed(now)) throw new SignupError("closed");
@@ -330,7 +338,10 @@ export async function saveSignup(
     ];
     const projects = await tx.project.findMany({
       where: {
-        AND: [pipelineProjectWhere(viewer), { countryId, id: { in: wanted } }],
+        AND: [
+          pipelineProjectWhere(viewer),
+          { countryId, virtualOnly: false, id: { in: wanted } },
+        ],
       },
       select: { id: true },
     });

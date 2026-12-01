@@ -310,6 +310,16 @@ export function UserGuide() {
             meetings. Requests made before 25 November, under the earlier
             system, are listed below the sign-ups.
           </li>
+          <li>
+            <strong>Expressions of interest</strong>, on the same page, lists
+            investors and operators interested in one of your projects who
+            cannot meet at the Summit, or whose project has virtual meetings
+            only. No time is attached; the Summit team helps arrange a meeting,
+            which may be virtual or after the Summit. Your focal points receive
+            an email for each one, and{" "}
+            <strong>Download expressions of interest (CSV)</strong> gives you
+            the list.
+          </li>
         </ul>
         <Screenshot
           name="inbox"
@@ -356,8 +366,18 @@ export function UserGuide() {
             guarantee a meeting.
           </li>
           <li>
+            Cannot meet in Abu Dhabi, or none of the times suit you? Use{" "}
+            <strong>Register your interest</strong> on the project page: your
+            contact details and, if you wish, a short note. Some projects have
+            virtual meetings only, because their delegation is not at the
+            Summit; their page shows only this box. The Summit team passes your
+            interest on to the country and helps arrange a meeting, which may be
+            virtual or after the Summit. There is no deadline.
+          </li>
+          <li>
             <strong>My sign-ups</strong> shows each country you signed up for,
-            with your times and projects.
+            with your times and projects, and the projects you registered
+            interest in.
           </li>
         </ol>
         <Screenshot
@@ -391,6 +411,7 @@ export function UserGuide() {
           Coordinators see the meeting sign-ups for the countries they follow
           under <strong>Meeting sign-ups</strong>, and can select{" "}
           <strong>Download sign-ups (CSV)</strong> for a spreadsheet of them.
+          The expressions of interest for those countries are on the same page.
         </p>
       </Section>
 
@@ -418,7 +439,11 @@ export function UserGuide() {
             PDFs. <strong>Delete project</strong> at the bottom of a project
             page removes it for good, with its teaser files and meeting
             requests. The person who uploaded a project can delete it too, until
-            it is published.
+            it is published. Under <strong>Meetings at the Summit</strong> on a
+            project page, choose <strong>Virtual meetings only</strong> when the
+            project&apos;s delegation will not be in Abu Dhabi: investors then
+            see no meeting times for it, only{" "}
+            <strong>Register your interest</strong>.
           </li>
           <li>
             <strong>Accounts</strong>: create accounts one by one or from a CSV
@@ -446,7 +471,9 @@ export function UserGuide() {
             every country, with their times and projects, and{" "}
             <strong>Download sign-ups (CSV)</strong> for allocating the
             meetings. The Summit mailbox receives an email for every new,
-            changed or withdrawn sign-up.{" "}
+            changed or withdrawn sign-up. Expressions of interest (no meeting
+            time) are listed below the sign-ups, with their own CSV; the Summit
+            mailbox and the country receive an email for each one.{" "}
             <strong>Time blocks and counterparts</strong> sets each
             country&apos;s meeting blocks ({BLOCK_ROOMS.join(", ")}): under{" "}
             <strong>Load time blocks</strong>, paste one line per block (country
