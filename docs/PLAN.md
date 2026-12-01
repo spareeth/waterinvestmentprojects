@@ -354,6 +354,10 @@ Stage 1 (built 25 Nov):
 5. **Production data** (not in the repo): the nine countries' blocks from WBG's room schedule and the counterparts
    from Jacob's email of 25 Nov are loaded on the server through the admin pages.
 
+1 Dec (WBG, Jacob Kim): sign-ups extended to 3 Dec 09:00 UAE time (2 Dec 11:59 pm EST); the pipeline is listed by
+country (A to Z), then project title. DRC 9 Dec block shortened to 11:30 to 13:00 and the Morocco counterpart text
+corrected on production through the admin page (data, not code).
+
 Stage 2 (by 2 Dec, not built): the Summit team allocates one time and room per sign-up (four rooms) and sends the
 confirmations; virtual-only projects (ADB/AIIB: Azerbaijan, Sri Lanka, Benin, Pakistan-Lahore); more
 pre-approved domains.

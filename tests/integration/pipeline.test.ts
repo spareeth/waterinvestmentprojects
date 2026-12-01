@@ -281,6 +281,17 @@ describe("pipeline list", () => {
     expect(fixtures(await ids(v.admin))).toEqual([P.aPub, P.bPub].sort());
   });
 
+  // 1 Dec (WBG): alphabetical by country, then by project title, not newest first.
+  it("lists projects by country name, then project title", async () => {
+    const cards = await listPipelineProjects(v.investor, {});
+    const keys = cards.map((c) => [c.country.name, c.title] as const);
+    const sorted = [...keys].sort(
+      ([ca, ta], [cb, tb]) =>
+        (ca < cb ? -1 : ca > cb ? 1 : 0) || (ta < tb ? -1 : ta > tb ? 1 : 0),
+    );
+    expect(keys).toEqual(sorted);
+  });
+
   it("never shows a country user another country's draft, nor their own draft", async () => {
     const a = await ids(v.focalA);
     expect(a).toContain(P.aPub);

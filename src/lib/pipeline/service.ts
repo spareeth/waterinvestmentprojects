@@ -85,7 +85,7 @@ export interface PipelineCard {
   country: { name: string; iso3: string };
 }
 
-/** Published projects the viewer may see, matching the filters, newest first. */
+/** Published projects the viewer may see, matching the filters, by country (A to Z), then project title (1 Dec, WBG). */
 export async function listPipelineProjects(
   viewer: Viewer | null,
   filters: PipelineFilters,
@@ -95,10 +95,7 @@ export async function listPipelineProjects(
   const projects = await client.project.findMany({
     where: pipelineWhere(viewer, filters),
     select: CARD_SELECT,
-    orderBy: [
-      { publishedAt: { sort: "desc", nulls: "last" } },
-      { title: "asc" },
-    ],
+    orderBy: [{ country: { name: "asc" } }, { title: "asc" }, { id: "asc" }],
   });
   return projects.map((p) => ({
     ...p,

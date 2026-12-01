@@ -41,7 +41,7 @@ const A1 = uaeTime("2026-12-08", "09:00");
 const A2 = uaeTime("2026-12-08", "09:30");
 const B1 = uaeTime("2026-12-09", "12:00");
 const BEFORE = new Date("2026-11-25T08:00:00Z");
-const AFTER = new Date("2026-12-02T08:00:00Z");
+const AFTER = new Date("2026-12-03T08:00:00Z");
 
 type Key = "admin" | "focalA" | "focalB" | "coordA" | "i1" | "i2" | "i3";
 const v = {} as Record<Key, Viewer>;

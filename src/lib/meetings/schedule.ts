@@ -207,9 +207,12 @@ export function formatMeetingSlot(slot: {
 export const MEETING_SIGNUP = {
   slotMinutes: 30,
   meetingMinutes: 20,
-  /** Sign-ups close at the end of 1 December, UAE time. */
-  deadline: new Date("2026-12-01T23:59:59+04:00"),
-  deadlineLabel: "1 December",
+  /**
+   * 1 Dec (WBG, Jacob Kim): extended from the end of 1 December to 3 December 09:00 UAE time, the same moment
+   * as 2 December 11:59 pm EST, the deadline investors were given.
+   */
+  deadline: new Date("2026-12-03T09:00:00+04:00"),
+  deadlineLabel: "2 December, 11:59 pm EST (3 December, 09:00 UAE time)",
   confirmationLabel: "4 December",
 } as const;
 

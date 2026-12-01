@@ -139,8 +139,9 @@ describe("sign-up times", () => {
     ).toEqual([]);
   });
 
-  it("closes sign-ups after the end of 1 December, UAE time", () => {
-    expect(signupDeadlinePassed(new Date("2026-12-01T19:59:00Z"))).toBe(false);
-    expect(signupDeadlinePassed(new Date("2026-12-01T20:00:00Z"))).toBe(true);
+  it("closes sign-ups at 09:00 UAE time on 3 December (2 December, 11:59 pm EST)", () => {
+    expect(signupDeadlinePassed(new Date("2026-12-01T20:00:00Z"))).toBe(false);
+    expect(signupDeadlinePassed(new Date("2026-12-03T04:59:59Z"))).toBe(false);
+    expect(signupDeadlinePassed(new Date("2026-12-03T05:00:01Z"))).toBe(true);
   });
 });
