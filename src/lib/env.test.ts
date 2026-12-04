@@ -32,6 +32,15 @@ describe("parseEnv", () => {
       }).MAIL_FROM_NAME,
     ).toBe("Water Investment Summit at UNWC");
     expect(env.ADMIN_NOTIFY_EMAIL).toEqual([]);
+    expect(env.MEETING_CC).toEqual([]);
+    expect(env.MEETING_REPLY_TO).toEqual([]);
+    expect(
+      parseEnv({ ...base, MEETING_CC: "a@example.org, b@example.org" })
+        .MEETING_CC,
+    ).toEqual(["a@example.org", "b@example.org"]);
+    expect(() => parseEnv({ ...base, MEETING_REPLY_TO: "nope" })).toThrow(
+      /MEETING_REPLY_TO/,
+    );
     expect(env.SMTP_PORT).toBe(587);
     expect(() => parseEnv({ ...base, MAIL_DRIVER: "smtp" })).toThrow(
       /SMTP_HOST.*MAIL_FROM|MAIL_FROM.*SMTP_HOST/,

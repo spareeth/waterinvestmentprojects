@@ -10,6 +10,11 @@ export const appConfig = {
   copyright: "© 2026 Terra, Expo City Dubai",
   /** M6: the event the portal serves, shown on the landing page. The 2026 UN Water Conference logo appears only
    * as a partner mark (PLAN v0.4 0b.27), once its file arrives. */
+  /**
+   * 5 Dec (WBG, Jacob Kim): the points of contact named in the bilateral meeting emails, who are copied on them
+   * (their addresses are MEETING_CC in the server's .env).
+   */
+  meetingTeamNames: process.env.MEETING_TEAM_NAMES || "Jacob, Sajid and Inigo",
   summit: {
     name: "Water Investment Summit",
     date: "9 December 2026",

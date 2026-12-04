@@ -25,6 +25,7 @@ export * from "./workspace";
 export * from "./submissions";
 export * from "./upload-token";
 export * from "./upload-links";
+export * from "./meeting-accept";
 export * from "./audit";
 export * from "./data";
 export * from "./admin";

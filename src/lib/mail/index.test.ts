@@ -41,6 +41,25 @@ describe("SMTP sender", () => {
     );
   });
 
+  it("passes an HTML part and a calendar invitation to the transport", async () => {
+    const mailer = mailerFrom(parseEnv(base));
+    await mailer.send({
+      ...message,
+      html: "<p>Body</p>",
+      calendar: { method: "REQUEST", content: "BEGIN:VCALENDAR" },
+    });
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        html: "<p>Body</p>",
+        icalEvent: {
+          method: "REQUEST",
+          filename: "invite.ics",
+          content: "BEGIN:VCALENDAR",
+        },
+      }),
+    );
+  });
+
   it("sends from the bare address without a name, and keeps a given reply-to", async () => {
     const mailer = mailerFrom(parseEnv(base));
     await mailer.send({ ...message, replyTo: "team@example.org" });

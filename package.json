@@ -25,6 +25,7 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "admin:create": "tsx prisma/create-admin.ts",
+    "bilaterals": "node --conditions=react-server --import tsx scripts/bilaterals.ts",
     "guide:screenshots": "bash scripts/guide-screenshots.sh"
   },
   "dependencies": {

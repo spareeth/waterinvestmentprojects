@@ -9,14 +9,25 @@ import { type Env, getEnv } from "@/lib/env";
 // provider, not in the portal. Callers send after their transaction has committed: sendMail() never throws, so a
 // mail failure can never undo the work; each send is audited (mail.sent / mail.failed, never the body).
 
+/** 5 Dec: an iCalendar invitation (REQUEST) or cancellation (CANCEL), see src/lib/meetings/ics.ts. */
+export interface CalendarPart {
+  method: "REQUEST" | "CANCEL";
+  /** The whole VCALENDAR, CRLF line endings. */
+  content: string;
+}
+
 export interface MailMessage {
   to: string[];
   cc?: string[];
   /** Defaults to the sender (the Summit mailbox), so replies reach the team. */
-  replyTo?: string;
+  replyTo?: string | string[];
   subject: string;
   /** Plain text body. */
   text: string;
+  /** 5 Dec: the same content as HTML, for buttons and layout. The text part stays for plain-text readers. */
+  html?: string;
+  /** 5 Dec: sent as a text/calendar part (calendar buttons in Outlook and Gmail) and an .ics attachment. */
+  calendar?: CalendarPart;
 }
 
 /** The sender: a bare address, or a name shown in inboxes with the address (MAIL_FROM_NAME, 4 Dec). */
@@ -43,6 +54,8 @@ export class LogMailer implements Mailer {
         (message.cc?.length ? ` cc=${message.cc.join(", ")}` : ""),
       `[mail:log] subject=${message.subject}`,
     ];
+    if (message.calendar)
+      lines.push(`[mail:log] calendar=${message.calendar.method}`);
     if (this.includeBody) lines.push(message.text);
     console.info(lines.join("\n"));
   }
@@ -87,6 +100,17 @@ export class SmtpMailer implements Mailer {
       replyTo: message.replyTo ?? this.from,
       subject: message.subject,
       text: message.text,
+      html: message.html,
+      icalEvent: message.calendar
+        ? {
+            method: message.calendar.method,
+            filename:
+              message.calendar.method === "CANCEL"
+                ? "cancellation.ics"
+                : "invite.ics",
+            content: message.calendar.content,
+          }
+        : undefined,
     });
   }
 }
@@ -159,6 +183,7 @@ export async function sendMail(
         kind,
         recipients: message.to.length + (message.cc?.length ?? 0),
         delivered: send.delivers,
+        ...(message.calendar ? { calendar: message.calendar.method } : {}),
       },
     }).catch(() => undefined);
     return send.delivers;

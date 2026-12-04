@@ -374,6 +374,23 @@ Stage 2 (by 2 Dec, not built): the Summit team allocates one time and room per s
 confirmations; virtual-only projects (ADB/AIIB: Azerbaijan, Sri Lanka, Benin, Pakistan-Lahore); more
 pre-approved domains.
 
+5 Dec (WBG, Jacob Kim, emails of 4 Dec; Sajid's decision 5 Dec: the portal sends the invitations): **matched bilateral
+meetings**. Jacob made the schedule by hand (Bilaterals matchmaking_Master v2, Overview tab); the portal sends it.
+- `ScheduledMeeting` (country, sign-up or a contact typed in for companies without one, venue as text, start and end,
+  `counterproposed`, projects and requested times copied from the sign-up, status PROPOSED, ACCEPTED or CANCELLED,
+  hashed accept token, calendar sequence, sent and accepted times) and `CountryDelegate` (Jacob's delegate list:
+  name, title, email or none). Migration `scheduled_meetings` (additive). Imported, checked and sent with
+  `npm run bilaterals` on the server (scripts/bilaterals.ts); the schedule file stays off the repository.
+- One matching email per company contact (Jacob's text) lists all its meetings, each with "Click to accept"
+  (`/meetings/accept/<token>`, no account, opens that one meeting only; the page's button accepts, so mail scanners
+  cannot). Accepting sends a calendar invitation (.ics, METHOD:REQUEST, organiser the Summit mailbox) to the company
+  contact and the country's delegates with an email address; `MEETING_CC` (Jacob, Inigo, Sajid) in copy and on the
+  invitation; replies to `MEETING_REPLY_TO`. The Summit mailbox is told of every acceptance.
+- Changes are by hand only (no automatic suggestions): move sends an updated invitation (or a new matching email if
+  not yet accepted), cancel sends a cancellation, both under the same calendar UID. Audited `scheduled_meeting.*`.
+- Not sent by the portal (Jacob): GWI, the two Lahore meetings and "Citi/GWI?" for Morocco. "Pakistan" means Kasur
+  and Chakwal.
+
 ---
 
 ## 1. Timeline (WBG proposal of 17 Nov, to confirm on the 18 Nov call)

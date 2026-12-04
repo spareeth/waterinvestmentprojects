@@ -577,6 +577,24 @@ errors. Personal data and email bodies are never written to the log.
   in `.env` and `up -d`.
 - `SMTP_PASSWORD`: update in `.env`, then `up -d`.
 
+### 13.7 Bilateral meetings (5 Dec)
+
+The schedule file (JSON, real contact details) goes to the server only, never into the repository. Set `MEETING_CC`
+and `MEETING_REPLY_TO` in `.env` first (then `up -d`). Every command below is audited and sends through the
+Summit mailbox.
+
+```
+$C run --rm -T tools npm run bilaterals -- import - < schedule.json            # review list, saves nothing
+$C run --rm -T tools npm run bilaterals -- import - --apply < schedule.json    # save (refused once emails went out)
+$C run --rm -T tools npm run bilaterals -- proposals                           # show the emails
+$C run --rm -T tools npm run bilaterals -- proposals --preview-to a@x,b@y      # previews only, links do nothing
+$C run --rm -T tools npm run bilaterals -- proposals --apply                   # send to the companies
+$C run --rm -T tools npm run bilaterals -- list --csv                          # where every meeting stands
+$C run --rm -T tools npm run bilaterals -- move <id> --start 2026-12-08T10:00 [--venue "..."]
+$C run --rm -T tools npm run bilaterals -- cancel <id>
+$C run --rm -T tools npm run bilaterals -- accept <id>                         # a company accepted by email
+```
+
 ## 14. Staging copy
 
 A second copy on the same server for demos, training and restore tests, with fictional data only.

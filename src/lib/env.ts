@@ -23,6 +23,29 @@ function intInRange(min: number, max: number, fallback: number) {
     .transform((value) => value ?? fallback);
 }
 
+/** A comma-separated list of email addresses; empty = none. */
+function emailList(name: string) {
+  return z
+    .string()
+    .optional()
+    .transform((value, ctx) => {
+      const list = (value ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const address of list) {
+        if (!z.email().safeParse(address).success) {
+          ctx.addIssue({
+            code: "custom",
+            message: `${name} must be a comma-separated list of email addresses`,
+          });
+          return z.NEVER;
+        }
+      }
+      return list;
+    });
+}
+
 const envSchema = z
   .object({
     NODE_ENV: z
@@ -116,26 +139,14 @@ const envSchema = z
       .optional()
       .transform((value) => value?.trim() || null),
     /** Summit team mailbox told about uploads (and later projects and bookings). Comma-separated; empty = none. */
-    ADMIN_NOTIFY_EMAIL: z
-      .string()
-      .optional()
-      .transform((value, ctx) => {
-        const list = (value ?? "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        for (const address of list) {
-          if (!z.email().safeParse(address).success) {
-            ctx.addIssue({
-              code: "custom",
-              message:
-                "ADMIN_NOTIFY_EMAIL must be a comma-separated list of email addresses",
-            });
-            return z.NEVER;
-          }
-        }
-        return list;
-      }),
+    ADMIN_NOTIFY_EMAIL: emailList("ADMIN_NOTIFY_EMAIL"),
+    /**
+     * 5 Dec (WBG, Jacob Kim): the Summit team copied on every bilateral meeting email and calendar invitation
+     * (Jacob, Inigo, Sajid). Comma-separated; empty = none.
+     */
+    MEETING_CC: emailList("MEETING_CC"),
+    /** 5 Dec: where companies' replies to bilateral meeting emails go (Jacob and the Summit mailbox). Empty = MAIL_FROM. */
+    MEETING_REPLY_TO: emailList("MEETING_REPLY_TO"),
     /**
      * M5 (user decision, 18 Nov: built but off until WBG decides). "true" emails a country's FOCAL_POINT contacts
      * about each new meeting request, with its WBG_COORDINATOR contacts in copy. The Summit mailbox is always told.

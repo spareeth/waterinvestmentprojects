@@ -127,6 +127,8 @@ model Country {
   meetingCounterparts String              @default("")
   meetingBlocks       MeetingBlock[]
   meetingSignups      MeetingSignup[]
+  scheduledMeetings   ScheduledMeeting[]
+  delegates           CountryDelegate[]
 }
 
 /// PLAN v0.3: a country's request-inbox contacts (focal points) and WBG coordinators. The uploader of a link
@@ -550,9 +552,10 @@ model MeetingSignup {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
-  country   Country                @relation(fields: [countryId], references: [id], onDelete: Cascade)
-  requester User                   @relation(fields: [requesterId], references: [id])
-  projects  MeetingSignupProject[]
+  country           Country                @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  requester         User                   @relation(fields: [requesterId], references: [id])
+  projects          MeetingSignupProject[]
+  scheduledMeetings ScheduledMeeting[]
 
   @@unique([countryId, requesterId])
   @@index([requesterId])
@@ -586,6 +589,75 @@ model ProjectInterest {
 
   @@unique([projectId, requesterId])
   @@index([requesterId])
+}
+
+/// 5 Dec (WBG, Jacob Kim): where a scheduled bilateral meeting stands. PROPOSED until the company accepts through
+/// the link in its matching email; ACCEPTED sends the calendar invitation; CANCELLED is set by the Summit team.
+enum ScheduledMeetingStatus {
+  PROPOSED
+  ACCEPTED
+  CANCELLED
+}
+
+/// 5 Dec (WBG, Jacob Kim): one bilateral meeting from the final matchmaking schedule, imported by the Summit team.
+/// The company accepts it through a link in one email listing all its meetings; accepting sends a calendar
+/// invitation to the company contact and the country's delegates, with the Summit team in copy. Contact details,
+/// projects and requested times are copied from the sign-up at import, so later edits to the sign-up do not change
+/// a meeting already offered. Citi has no sign-up (signupId null): its contact is entered at import.
+model ScheduledMeeting {
+  id               String                 @id @default(cuid())
+  countryId        String
+  signupId         String?
+  organisation     String
+  contactName      String
+  /// Stored in lower case; meetings with the same address are offered in one email.
+  contactEmail     String
+  /// Job title, shown with the name on the calendar invitation.
+  contactRole      String                 @default("")
+  /// Shown as given, e.g. "ADNEC Centre, Al Jimi room".
+  venue            String
+  startsAt         DateTime
+  endsAt           DateTime
+  /// The time differs from the ones the company asked for.
+  counterproposed  Boolean                @default(false)
+  projectTitles    String[]
+  /// The times the company ticked on its sign-up (empty without a sign-up).
+  requestedStarts  DateTime[]
+  status           ScheduledMeetingStatus @default(PROPOSED)
+  /// SHA-256 of the accept link token; set when the matching email is sent, never the token itself.
+  acceptTokenHash  String?                @unique
+  /// iCalendar SEQUENCE: raised on every update or cancellation, so calendars replace the earlier version.
+  calendarSequence Int                    @default(0)
+  proposalSentAt   DateTime?
+  acceptedAt       DateTime?
+  inviteSentAt     DateTime?
+  cancelledAt      DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  country Country        @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  signup  MeetingSignup? @relation(fields: [signupId], references: [id], onDelete: SetNull)
+
+  @@index([countryId, startsAt])
+  @@index([contactEmail])
+  @@index([signupId])
+}
+
+/// 5 Dec (WBG, Jacob Kim): a member of a country's delegation for the bilateral meetings, from Jacob's list. Named
+/// in the matching emails and invited to every accepted meeting of their country; some have no email address.
+model CountryDelegate {
+  id        String   @id @default(cuid())
+  countryId String
+  name      String
+  title     String
+  /// Lower case; null when the delegate has none (they are named but not invited).
+  email     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@index([countryId, sortOrder])
 }
 
 model MeetingSignupProject {

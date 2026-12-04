@@ -25,6 +25,10 @@ export const AUTH_RATE_LIMITS = {
   uploadLinkOpen: { max: 60, windowSeconds: 60 * 10 },
   /** Submitting teasers through an upload link (a ministry may send several in one sitting). */
   uploadSubmit: { max: 20, windowSeconds: 60 * 60 },
+  /** 5 Dec: opening /meetings/accept/<token> (valid or not). */
+  meetingAcceptOpen: { max: 60, windowSeconds: 60 * 10 },
+  /** 5 Dec: accepting a bilateral meeting (a company may accept several from one office). */
+  meetingAccept: { max: 30, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitKey = keyof typeof AUTH_RATE_LIMITS;
