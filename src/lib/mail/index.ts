@@ -19,6 +19,9 @@ export interface MailMessage {
   text: string;
 }
 
+/** The sender: a bare address, or a name shown in inboxes with the address (MAIL_FROM_NAME, 4 Dec). */
+export type MailSender = string | { name: string; address: string };
+
 export interface Mailer {
   /** True when messages really leave the server (smtp); false for the log driver. */
   readonly delivers: boolean;
@@ -51,7 +54,7 @@ export class SmtpMailer implements Mailer {
   private readonly transport: Transporter;
 
   constructor(
-    private readonly from: string,
+    private readonly from: MailSender,
     options: {
       host: string;
       port: number;
@@ -101,7 +104,10 @@ export class MemoryMailer implements Mailer {
 
 export function mailerFrom(env: Env): Mailer {
   if (env.MAIL_DRIVER === "smtp" && env.SMTP_HOST && env.MAIL_FROM) {
-    return new SmtpMailer(env.MAIL_FROM, {
+    const from: MailSender = env.MAIL_FROM_NAME
+      ? { name: env.MAIL_FROM_NAME, address: env.MAIL_FROM }
+      : env.MAIL_FROM;
+    return new SmtpMailer(from, {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_SECURE,

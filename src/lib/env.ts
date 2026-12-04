@@ -110,6 +110,11 @@ const envSchema = z
       .union([z.email(), z.literal("")])
       .optional()
       .transform((value) => value || null),
+    /** 4 Dec: sender name shown in inboxes, e.g. "Water Investment Summit at UNWC". Empty = the bare address. */
+    MAIL_FROM_NAME: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || null),
     /** Summit team mailbox told about uploads (and later projects and bookings). Comma-separated; empty = none. */
     ADMIN_NOTIFY_EMAIL: z
       .string()

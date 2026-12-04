@@ -24,6 +24,13 @@ describe("parseEnv", () => {
   it("logs email by default and needs a server and sender for smtp", () => {
     const env = parseEnv(base);
     expect(env.MAIL_DRIVER).toBe("log");
+    expect(env.MAIL_FROM_NAME).toBeNull();
+    expect(
+      parseEnv({
+        ...base,
+        MAIL_FROM_NAME: "  Water Investment Summit at UNWC ",
+      }).MAIL_FROM_NAME,
+    ).toBe("Water Investment Summit at UNWC");
     expect(env.ADMIN_NOTIFY_EMAIL).toEqual([]);
     expect(env.SMTP_PORT).toBe(587);
     expect(() => parseEnv({ ...base, MAIL_DRIVER: "smtp" })).toThrow(
