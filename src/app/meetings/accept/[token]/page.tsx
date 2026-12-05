@@ -155,7 +155,9 @@ export default async function AcceptMeetingPage({
           confirmed.
           {view.invited
             ? " The calendar invitation has been sent to you and the government delegates."
-            : " The calendar invitation will follow shortly."}
+            : " The calendar invitation will follow shortly."}{" "}
+          If you do not see it in your inbox within a few minutes, please check
+          your junk or spam folder.
         </p>
         <MeetingDetails meeting={meeting} />
         <p className="text-muted-foreground">
