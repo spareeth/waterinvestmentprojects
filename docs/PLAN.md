@@ -389,7 +389,7 @@ meetings**. Jacob made the schedule by hand (Bilaterals matchmaking_Master v2, O
 - Changes are by hand only (no automatic suggestions): move sends an updated invitation (or a new matching email if
   not yet accepted), cancel sends a cancellation, both under the same calendar UID. Audited `scheduled_meeting.*`.
 - Further people of the same company can share one meeting (`extraContacts`, from `extraSignupIds` or typed in;
-  migration `scheduled_meeting_extra_contacts`): greeted and copied on the matching email, invited with the contact.
+  migration `scheduled_meeting_extra_contacts`): copied on the matching email (which then greets "Dear <company> team"), invited with the contact.
   Jacob (5 Dec): VA Tech Wabag's two Egypt sign-ups combine into 9 Dec 11:00. Jacob is in `MEETING_CC`, so he gets
   every matching email and invitation and can forward any that land in junk.
 - Not sent by the portal (Jacob): GWI, the two Lahore meetings and "Citi/GWI?" for Morocco. "Pakistan" means Kasur

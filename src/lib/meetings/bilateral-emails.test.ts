@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   acceptedNotice,
   type BilateralMeetingFacts,
+  greetingName,
   inviteDescription,
   inviteEmail,
   proposalEmail,
@@ -72,6 +73,16 @@ describe("proposalEmail", () => {
       'href="https://portal.example/meetings/accept/BBB"',
     );
     expect(content.html.match(/Click to accept/g)).toHaveLength(2);
+  });
+
+  it("greets the company's team when several of its people share a meeting", () => {
+    expect(greetingName(meeting)).toBe("Ivy Investor");
+    expect(
+      greetingName({
+        ...meeting,
+        otherContacts: [{ name: "Carl Colleague", role: "" }],
+      }),
+    ).toBe("Example <Fund> team");
   });
 
   it("uses no em dashes", () => {

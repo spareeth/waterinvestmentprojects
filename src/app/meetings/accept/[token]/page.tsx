@@ -11,6 +11,7 @@ import { appConfig } from "@/lib/config";
 import {
   type BilateralMeetingFacts,
   formatMeetingTime,
+  greetingName,
 } from "@/lib/meetings/bilateral-emails";
 import { openAcceptLink } from "@/lib/meetings/bilateral";
 import { acceptMeetingAction } from "./actions";
@@ -168,7 +169,7 @@ export default async function AcceptMeetingPage({
   return (
     <Shell title="Accept your meeting">
       <p>
-        Dear {meeting.contactName}, please check the details below and accept
+        Dear {greetingName(meeting)}, please check the details below and accept
         the meeting. Once you accept, the calendar invitation is sent to you and
         the government delegates.
       </p>

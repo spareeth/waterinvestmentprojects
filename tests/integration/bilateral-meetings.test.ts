@@ -366,10 +366,9 @@ describe("matching emails and accept links", () => {
     const cara = mailer.sent.find((m) => m.to[0] === "cara@it.example")!;
     expect(otto.text).not.toContain("IT Bilateral B");
     expect(cara.text).not.toContain("Requested meeting time");
-    // Further people on a meeting are greeted and copied in, before the team.
-    expect(cara.text).toContain(
-      "Dear Cara Contact, Otto Owner and Carl Colleague,",
-    );
+    // Further people on a meeting are copied in, before the team, and the company's team is greeted.
+    expect(cara.text).toContain("Dear Bank Without Sign-up team,");
+    expect(ivy.text).toContain("Dear Ivy Investor,");
     expect(cara.cc).toEqual([
       "otto@it.example",
       "carl@it.example",

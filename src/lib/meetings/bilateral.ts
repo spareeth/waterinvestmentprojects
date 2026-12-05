@@ -494,12 +494,6 @@ export function calendarUid(meetingId: string): string {
   return `scheduled-meeting-${meetingId}@${host}`;
 }
 
-/** "A", "A and B", "A, B and C". */
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 function replyTo(env: Env): string[] | undefined {
   return env.MEETING_REPLY_TO.length ? env.MEETING_REPLY_TO : undefined;
 }
@@ -630,7 +624,7 @@ export async function sendProposals({
         tokens.set(m.id, token);
       }
     }
-    // Further people on any of these meetings are greeted and copied in.
+    // Further people on any of these meetings are copied in, and the email greets the company's team (Sajid, 5 Dec).
     const extras = new Map<string, ExtraContact>();
     for (const m of group) {
       for (const c of extraContactsOf(m.extraContacts)) {
@@ -639,10 +633,9 @@ export async function sendProposals({
       }
     }
     const content = proposalEmail({
-      contactName: joinNames([
-        group[0].contactName,
-        ...[...extras.values()].map((c) => c.name),
-      ]),
+      contactName: extras.size
+        ? `${group[0].organisation} team`
+        : group[0].contactName,
       meetings: group.map((m) => ({
         ...factsOf(m),
         acceptUrl: acceptUrl(tokens.get(m.id) ?? PREVIEW_TOKEN),

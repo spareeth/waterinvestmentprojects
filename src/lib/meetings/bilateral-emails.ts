@@ -38,6 +38,11 @@ export interface RichMailContent {
   html: string;
 }
 
+/** "Dear …": the contact, or the company's team when further people of the company share the meeting. */
+export function greetingName(m: BilateralMeetingFacts): string {
+  return m.otherContacts?.length ? `${m.organisation} team` : m.contactName;
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
