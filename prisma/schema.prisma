@@ -614,6 +614,9 @@ model ScheduledMeeting {
   contactEmail     String
   /// Job title, shown with the name on the calendar invitation.
   contactRole      String                 @default("")
+  /// Further people of the same company on this meeting: [{ name, email, role }]. Copied on the matching email,
+  /// invited with the contact (e.g. two VA Tech Wabag sign-ups combined into one meeting, Jacob 5 Dec).
+  extraContacts    Json                   @default("[]")
   /// Shown as given, e.g. "ADNEC Centre, Al Jimi room".
   venue            String
   startsAt         DateTime

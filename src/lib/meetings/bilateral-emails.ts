@@ -16,6 +16,8 @@ export interface BilateralMeetingFacts {
   organisation: string;
   contactName: string;
   contactRole: string;
+  /** Further people of the company on this meeting. */
+  otherContacts?: { name: string; role: string }[];
   venue: string;
   startsAt: Date;
   endsAt: Date;
@@ -192,7 +194,10 @@ function attendeeGroups(
     },
     {
       heading: m.organisation,
-      people: [personLine(m.contactName, m.contactRole)],
+      people: [
+        personLine(m.contactName, m.contactRole),
+        ...(m.otherContacts ?? []).map((c) => personLine(c.name, c.role)),
+      ],
     },
   ];
 }

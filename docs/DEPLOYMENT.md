@@ -579,7 +579,8 @@ errors. Personal data and email bodies are never written to the log.
 
 ### 13.7 Bilateral meetings (5 Dec)
 
-The schedule file (JSON, real contact details) goes to the server only, never into the repository. Set `MEETING_CC`
+A meeting entry may add `"extraSignupIds": [...]` or `"extraContacts": [{"name", "email", "role"}]` for further
+people of the same company. The schedule file (JSON, real contact details) goes to the server only, never into the repository. Set `MEETING_CC`
 and `MEETING_REPLY_TO` in `.env` first (then `up -d`). Every command below is audited and sends through the
 Summit mailbox.
 

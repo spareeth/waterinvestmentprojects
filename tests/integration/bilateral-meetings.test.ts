@@ -69,6 +69,11 @@ function schedule(overrides: Partial<ScheduleInput> = {}): ScheduleInput {
         contactName: "Cara Contact",
         contactEmail: "Cara@it.example",
         contactRole: "Director",
+        // A second sign-up of a colleague and a person typed in, combined into this meeting.
+        extraSignupIds: [S.otto],
+        extraContacts: [
+          { name: "Carl Colleague", email: "Carl@it.example", role: "Analyst" },
+        ],
         start: "2026-12-09T09:00",
         venue: "IT Hotel",
         projects: ["IT A2"],
@@ -219,6 +224,16 @@ describe("importSchedule", () => {
           start: "2026-12-08T14:00",
           venue: "IT Room Z",
         },
+        // Extra sign-ups that are missing or for another country.
+        {
+          country: NAME.a,
+          organisation: "Extra",
+          contactName: "Eve Extra",
+          contactEmail: "eve@it.example",
+          extraSignupIds: [S.ivyB, "no-such-signup"],
+          start: "2026-12-08T16:00",
+          venue: "IT Room X",
+        },
         {
           country: "Atlantis",
           organisation: "X",
@@ -238,6 +253,8 @@ describe("importSchedule", () => {
     expect(text).toMatch(/"IT B1" is not a IT Bilateral A project/);
     expect(text).toMatch(/clashes with/);
     expect(text).toMatch(/Country "Atlantis" is not in the portal/);
+    expect(text).toMatch(/extra sign-up \S+ is for another country/);
+    expect(text).toMatch(/extra sign-up no-such-signup not found/);
     expect(
       await db.scheduledMeeting.count({
         where: { countryId: { in: [C.a, C.b] } },
@@ -272,6 +289,10 @@ describe("importSchedule", () => {
     expect(cara.contactEmail).toBe("cara@it.example");
     expect(cara.projectTitles).toEqual(["IT A2"]);
     expect(cara.requestedStarts).toEqual([]);
+    expect(cara.extraContacts).toEqual([
+      { name: "Otto Owner", email: "otto@it.example", role: "Partner" },
+      { name: "Carl Colleague", email: "carl@it.example", role: "Analyst" },
+    ]);
     expect(await db.countryDelegate.count({ where: { countryId: C.a } })).toBe(
       2,
     );
@@ -345,6 +366,15 @@ describe("matching emails and accept links", () => {
     const cara = mailer.sent.find((m) => m.to[0] === "cara@it.example")!;
     expect(otto.text).not.toContain("IT Bilateral B");
     expect(cara.text).not.toContain("Requested meeting time");
+    // Further people on a meeting are greeted and copied in, before the team.
+    expect(cara.text).toContain(
+      "Dear Cara Contact, Otto Owner and Carl Colleague,",
+    );
+    expect(cara.cc).toEqual([
+      "otto@it.example",
+      "carl@it.example",
+      "team@it.example",
+    ]);
 
     const byId = await db.scheduledMeeting.findMany({
       select: {
@@ -459,6 +489,23 @@ describe("matching emails and accept links", () => {
         },
       }),
     ).toBe(1);
+  });
+
+  it("invites every person of the company on a combined meeting", async () => {
+    const before = mailer.sent.length;
+    const view = await acceptMeetingByToken(tokens.cara, { mailer, env, meta });
+    expect(view.state).toBe("accepted");
+    const invite = mailer.sent.slice(before).find((m) => m.calendar)!;
+    expect(invite.to).toEqual([
+      "cara@it.example",
+      "otto@it.example",
+      "carl@it.example",
+      "dana@it.example",
+    ]);
+    expect(invite.text).toContain("Carl Colleague, Analyst");
+    expect(invite.calendar!.content.replace(/\r\n /g, "")).toContain(
+      "mailto:carl@it.example",
+    );
   });
 
   it("moves and cancels by hand under the same calendar entry", async () => {

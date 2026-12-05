@@ -72,6 +72,11 @@ async function main(): Promise<void> {
             r.venue,
             r.counterproposed ? "CHANGED TIME" : "requested time",
             `contact: ${r.contactName} <${r.contactEmail}>${r.contactRole ? `, ${r.contactRole}` : ""}`,
+            ...(r.extraContacts.length
+              ? [
+                  `also: ${r.extraContacts.map((c) => `${c.name} <${c.email}>`).join("; ")}`,
+                ]
+              : []),
             `projects: ${r.projectTitles.join("; ") || "none"}`,
             `delegates: ${r.delegates} (${r.delegatesWithEmail} with email)`,
           ].join(" | "),
@@ -105,6 +110,7 @@ async function main(): Promise<void> {
               "organisation",
               "contact",
               "email",
+              "also",
               "country",
               "time",
               "venue",
@@ -121,6 +127,7 @@ async function main(): Promise<void> {
               r.organisation,
               r.contactName,
               r.contactEmail,
+              r.extraContacts.map((c) => `${c.name} <${c.email}>`).join("; "),
               r.country,
               when(r.startsAt, r.endsAt),
               r.venue,

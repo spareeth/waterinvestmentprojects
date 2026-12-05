@@ -80,6 +80,18 @@ const meetingInputSchema = z.object({
   contactName: z.string().trim().min(1).optional(),
   contactEmail: z.email().optional(),
   contactRole: z.string().trim().optional(),
+  /** Further sign-ups of the same company for this country, combined into this meeting. */
+  extraSignupIds: z.array(z.string().trim().min(1)).default([]),
+  /** Further people of the company without a sign-up of their own. */
+  extraContacts: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1),
+        email: z.email(),
+        role: z.string().trim().default(""),
+      }),
+    )
+    .default([]),
   /** UAE local time, "2026-12-08T10:00". */
   start: z
     .string()
@@ -112,6 +124,7 @@ export interface ScheduleRow {
   contactName: string;
   contactEmail: string;
   contactRole: string;
+  extraContacts: ExtraContact[];
   startsAt: Date;
   endsAt: Date;
   venue: string;
@@ -120,6 +133,22 @@ export interface ScheduleRow {
   requestedStarts: Date[];
   delegates: number;
   delegatesWithEmail: number;
+}
+
+export interface ExtraContact {
+  name: string;
+  email: string;
+  role: string;
+}
+
+const extraContactsSchema = z.array(
+  z.object({ name: z.string(), email: z.string(), role: z.string() }),
+);
+
+/** The stored `extraContacts` JSON; anything unreadable counts as none. */
+function extraContactsOf(value: unknown): ExtraContact[] {
+  const parsed = extraContactsSchema.safeParse(value);
+  return parsed.success ? parsed.data : [];
 }
 
 export interface ImportResult {
@@ -170,9 +199,10 @@ export async function importSchedule(
       problems.push(`Country "${name}" is not in the portal.`);
   }
 
-  const signupIds = input.meetings.flatMap((m) =>
-    m.signupId ? [m.signupId] : [],
-  );
+  const signupIds = input.meetings.flatMap((m) => [
+    ...(m.signupId ? [m.signupId] : []),
+    ...m.extraSignupIds,
+  ]);
   const signups = await client.meetingSignup.findMany({
     where: { id: { in: signupIds } },
     select: {
@@ -251,10 +281,37 @@ export async function importSchedule(
     }
 
     contactEmail = contactEmail.trim().toLowerCase();
+
+    const extraContacts: ExtraContact[] = [];
+    const addExtra = (name: string, email: string, role: string) => {
+      const address = email.trim().toLowerCase();
+      if (
+        address === contactEmail ||
+        extraContacts.some((c) => c.email === address)
+      )
+        return;
+      extraContacts.push({ name, email: address, role });
+    };
+    for (const id of m.extraSignupIds) {
+      const s = signupById.get(id);
+      if (!s) {
+        problems.push(`${label}: extra sign-up ${id} not found.`);
+        continue;
+      }
+      if (country && s.countryId !== country.id)
+        problems.push(`${label}: extra sign-up ${id} is for another country.`);
+      if (s.status !== MeetingSignupStatus.ACTIVE)
+        problems.push(`${label}: extra sign-up ${id} was withdrawn.`);
+      addExtra(s.contactName, s.contactEmail, s.role);
+    }
+    for (const c of m.extraContacts) addExtra(c.name, c.email, c.role);
+
     for (const key of [
       `country|${m.country}|${startsAt.toISOString()}`,
-      `contact|${contactEmail}|${startsAt.toISOString()}`,
       `room|${m.venue}|${startsAt.toISOString()}`,
+      ...[contactEmail, ...extraContacts.map((c) => c.email)].map(
+        (email) => `contact|${email}|${startsAt.toISOString()}`,
+      ),
     ]) {
       const other = taken.get(key);
       if (other) problems.push(`${label} clashes with ${other}.`);
@@ -269,6 +326,7 @@ export async function importSchedule(
       contactName,
       contactEmail,
       contactRole,
+      extraContacts,
       startsAt,
       endsAt,
       venue: m.venue,
@@ -306,6 +364,7 @@ export async function importSchedule(
         contactName: r.contactName,
         contactEmail: r.contactEmail,
         contactRole: r.contactRole,
+        extraContacts: r.extraContacts.map((c) => ({ ...c })),
         venue: r.venue,
         startsAt: r.startsAt,
         endsAt: r.endsAt,
@@ -359,6 +418,7 @@ const MEETING_SELECT = {
   contactName: true,
   contactEmail: true,
   contactRole: true,
+  extraContacts: true,
   venue: true,
   startsAt: true,
   endsAt: true,
@@ -397,6 +457,10 @@ function factsOf(m: LoadedMeeting): BilateralMeetingFacts {
     organisation: m.organisation,
     contactName: m.contactName,
     contactRole: m.contactRole,
+    otherContacts: extraContactsOf(m.extraContacts).map((c) => ({
+      name: c.name,
+      role: c.role,
+    })),
     venue: m.venue,
     startsAt: m.startsAt,
     endsAt: m.endsAt,
@@ -430,6 +494,12 @@ export function calendarUid(meetingId: string): string {
   return `scheduled-meeting-${meetingId}@${host}`;
 }
 
+/** "A", "A and B", "A, B and C". */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 function replyTo(env: Env): string[] | undefined {
   return env.MEETING_REPLY_TO.length ? env.MEETING_REPLY_TO : undefined;
 }
@@ -445,6 +515,7 @@ export interface MeetingListRow {
   organisation: string;
   contactName: string;
   contactEmail: string;
+  extraContacts: ExtraContact[];
   startsAt: Date;
   endsAt: Date;
   venue: string;
@@ -472,6 +543,7 @@ export async function listScheduledMeetings({
     organisation: m.organisation,
     contactName: m.contactName,
     contactEmail: m.contactEmail,
+    extraContacts: extraContactsOf(m.extraContacts),
     startsAt: m.startsAt,
     endsAt: m.endsAt,
     venue: m.venue,
@@ -558,8 +630,19 @@ export async function sendProposals({
         tokens.set(m.id, token);
       }
     }
+    // Further people on any of these meetings are greeted and copied in.
+    const extras = new Map<string, ExtraContact>();
+    for (const m of group) {
+      for (const c of extraContactsOf(m.extraContacts)) {
+        if (c.email !== contactEmail && !extras.has(c.email))
+          extras.set(c.email, c);
+      }
+    }
     const content = proposalEmail({
-      contactName: group[0].contactName,
+      contactName: joinNames([
+        group[0].contactName,
+        ...[...extras.values()].map((c) => c.name),
+      ]),
       meetings: group.map((m) => ({
         ...factsOf(m),
         acceptUrl: acceptUrl(tokens.get(m.id) ?? PREVIEW_TOKEN),
@@ -584,7 +667,12 @@ export async function sendProposals({
         "bilateral_proposal",
         {
           to: [contactEmail],
-          cc: env.MEETING_CC.filter((a) => a.toLowerCase() !== contactEmail),
+          cc: [
+            ...new Set([
+              ...extras.keys(),
+              ...env.MEETING_CC.map((a) => a.toLowerCase()),
+            ]),
+          ].filter((a) => a !== contactEmail),
           replyTo: replyTo(env),
           subject: content.subject,
           text: content.text,
@@ -644,6 +732,10 @@ export async function sendMeetingInvite(
 
   const required: IcsAttendee[] = [
     { name: m.contactName, email: m.contactEmail },
+    ...extraContactsOf(m.extraContacts).map((c) => ({
+      name: c.name,
+      email: c.email,
+    })),
     ...m.country.delegates.flatMap((d) =>
       d.email ? [{ name: d.name, email: d.email }] : [],
     ),
