@@ -262,6 +262,34 @@ describe("importSchedule", () => {
     ).toBe(0);
   });
 
+  it("warns, without blocking, when one person has two meetings at the same time", async () => {
+    const base = schedule();
+    const result = await importSchedule(
+      {
+        ...base,
+        meetings: [
+          ...base.meetings,
+          // Ivy again, other country and room, at the time of her Country A meeting.
+          {
+            country: NAME.b,
+            organisation: "Fund One",
+            contactName: "Ivy Investor",
+            contactEmail: "ivy@it.example",
+            start: "2026-12-08T10:00",
+            venue: "IT Room Y",
+          },
+        ],
+      },
+      { meta },
+    );
+    expect(result.problems).toEqual([]);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toMatch(
+      /ivy@it\.example is also booked at this time/,
+    );
+    expect(await db.scheduledMeeting.count()).toBe(0);
+  });
+
   it("copies contact, projects and requested times from the sign-up", async () => {
     const preview = await importSchedule(schedule(), { meta });
     expect(preview.problems).toEqual([]);

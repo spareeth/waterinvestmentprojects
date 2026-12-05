@@ -86,6 +86,12 @@ async function main(): Promise<void> {
       console.log(
         `\n${result.rows.length} meetings, ${contacts.size} matching emails.`,
       );
+      if (result.warnings.length) {
+        console.log(
+          `\n${result.warnings.length} warning(s), these do not stop the import:`,
+        );
+        for (const w of result.warnings) console.log(`- ${w}`);
+      }
       if (result.problems.length) {
         console.log(`\n${result.problems.length} problem(s), nothing saved:`);
         for (const p of result.problems) console.log(`- ${p}`);

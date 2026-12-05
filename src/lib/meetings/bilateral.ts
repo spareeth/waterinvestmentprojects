@@ -154,6 +154,8 @@ function extraContactsOf(value: unknown): ExtraContact[] {
 export interface ImportResult {
   rows: ScheduleRow[];
   problems: string[];
+  /** Shown but not blocking: the same person in two meetings at the same time. */
+  warnings: string[];
   applied: boolean;
 }
 
@@ -177,11 +179,13 @@ export async function importSchedule(
       problems: parsed.error.issues.map(
         (i) => `${i.path.join(".") || "file"}: ${i.message}`,
       ),
+      warnings: [],
       applied: false,
     };
   }
   const input = parsed.data;
   const problems: string[] = [];
+  const warnings: string[] = [];
 
   const countryNames = [
     ...new Set([
@@ -306,15 +310,23 @@ export async function importSchedule(
     }
     for (const c of m.extraContacts) addExtra(c.name, c.email, c.role);
 
+    // A country or a room twice at the same time blocks the import. The same person twice is only a warning: Jacob
+    // booked some companies into two countries at once, and they can send two people (Sajid, 5 Dec).
     for (const key of [
       `country|${m.country}|${startsAt.toISOString()}`,
       `room|${m.venue}|${startsAt.toISOString()}`,
-      ...[contactEmail, ...extraContacts.map((c) => c.email)].map(
-        (email) => `contact|${email}|${startsAt.toISOString()}`,
-      ),
     ]) {
       const other = taken.get(key);
       if (other) problems.push(`${label} clashes with ${other}.`);
+      else taken.set(key, label);
+    }
+    for (const email of [contactEmail, ...extraContacts.map((c) => c.email)]) {
+      const key = `contact|${email}|${startsAt.toISOString()}`;
+      const other = taken.get(key);
+      if (other)
+        warnings.push(
+          `${label}: ${email} is also booked at this time in ${other}.`,
+        );
       else taken.set(key, label);
     }
 
@@ -343,7 +355,8 @@ export async function importSchedule(
       a.organisation.localeCompare(b.organisation) ||
       a.startsAt.getTime() - b.startsAt.getTime(),
   );
-  if (!apply || problems.length > 0) return { rows, problems, applied: false };
+  if (!apply || problems.length > 0)
+    return { rows, problems, warnings, applied: false };
 
   await client.$transaction(async (tx) => {
     const sent = await tx.scheduledMeeting.count({
@@ -404,7 +417,7 @@ export async function importSchedule(
       tx,
     );
   });
-  return { rows, problems, applied: true };
+  return { rows, problems, warnings, applied: true };
 }
 
 // ---------------------------------------------------------------------------
